@@ -1,0 +1,71 @@
+package com.amr.worklife;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.WHITE);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);      // localStorage: where the data lives
+        s.setAllowFileAccess(true);        // needed to load file:///android_asset
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setAllowContentAccess(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setSupportZoom(false);
+        s.setTextZoom(100);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                // Stay inside the app: never navigate away from the bundled page.
+                return !r.getUrl().toString().startsWith("file:///android_asset/");
+            }
+        });
+        if (b != null) {
+            web.restoreState(b);
+        } else {
+            web.loadUrl("file:///android_asset/index.html");
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle o) {
+        super.onSaveInstanceState(o);
+        web.saveState(o);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        web.onPause();   // lets WebView flush DOM storage to disk
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+}
